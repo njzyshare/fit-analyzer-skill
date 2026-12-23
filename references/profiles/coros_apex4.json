@@ -780,6 +780,11 @@
        0
       ],
       [
+       39,
+       1,
+       0
+      ],
+      [
        16,
        1,
        2
@@ -884,6 +889,7 @@
     "9": "totalDistance",
     "11": "totalCalories",
     "25": "sport",
+    "39": "subSport",
     "16": "maxHeartRate",
     "63": "minHeartRate",
     "15": "avgHeartRate",
@@ -910,6 +916,11 @@
      "fields": [
       [
        5,
+       1,
+       0
+      ],
+      [
+       6,
        1,
        0
       ],
@@ -1046,6 +1057,7 @@
    ],
    "field_names": {
     "5": "sport",
+    "6": "subSport",
     "2": "startTime",
     "253": "timestamp",
     "7": "totalElapsedTime",

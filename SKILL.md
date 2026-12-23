@@ -1,7 +1,7 @@
 ---
 name: 运动记录fit分析器
-description: "通用运动 FIT 记录分析/修改工具集。覆盖佳明/高驰/颂拓/华为等品牌 .fit 文件。能力：合并分段活动、FIT 体检、官方 SDK 重建、华为JSON→FIT/GPX/TCX、时间戳平移、FIT 预览、注入真实佳明/高驰设备信息（防 Connect 重算爬升 / 防未知设备）、字节级设备身份替换（Garmin↔COROS 互换）、跨品牌互转（佳明↔高驰，规范驱动+双关卡门禁）。触发词：'合并fit'、'分析fit'、'体检fit'、'导出tcx'、'改时间'、'华为转换'、'预览fit'、'注入佳明设备'、'防重算爬升'、'改成高驰设备'、'改成佳明设备'、'改佳明'、'传Connect'、'改设备身份'、'换设备'、'互转fit'、'规范门禁'、'学模板'、'全维度比对'。"
-version: 4.9.0
+description: "通用运动 FIT 记录分析/修改工具集。覆盖佳明/高驰/颂拓/华为等品牌 .fit 文件。能力：合并分段活动、FIT 体检、官方 SDK 重建、华为JSON→FIT/GPX/TCX、时间戳平移、FIT 预览、注入真实佳明/高驰设备信息（防 Connect 重算爬升 / 防未知设备）、字节级设备身份替换（Garmin↔COROS 互换）、跨品牌互转（佳明↔高驰，规范驱动+双关卡门禁）、从佳明/高驰 MCP 取数并端到端转换交付。触发词：'合并fit'、'分析fit'、'体检fit'、'导出tcx'、'改时间'、'华为转换'、'预览fit'、'注入佳明设备'、'防重算爬升'、'改成高驰设备'、'改成佳明设备'、'改佳明'、'传Connect'、'改设备身份'、'换设备'、'互转fit'、'规范门禁'、'学模板'、'全维度比对'、'拉取佳明跑步转高驰'、'拉取高驰跑步转佳明'、'跑步转高驰'、'跑步转佳明'、'步行改跑步'。"
+version: 5.0.0
 agent_created: true
 ---
 
@@ -59,6 +59,9 @@ agent_created: true
     - `device_info` **恰好 1 条**且 `sourceType=local`
     - `file_id.serialNumber` 为**真实 Unit ID**（`file_creator` 非必需）
     上传前删旧活动破缓存；Connect 的「装备」(Gear) 是手动关联项、FIT 无此字段。
+14. **运动类型靠 `subSport` 透传**：操场跑 `sport=running / subSport=track`，高驰服务端据此判 `sportType=103`（运动场跑步）；`coros_apex4.json` 的 lap f39 / session f6 已声明该字段。注意内部字段名是 camelCase `subSport`（fit_lib 官方名），写 `sub_sport` 不会映射、会静默写无效值。缺字段退化成户外跑 100；网页 Best KM 空是圈长口径问题（400m 圈使 type=2 组 fast=[]），两者别混。
+15. **源固有失败分流**：门禁 / diff / QA 报 FAIL 时，用同一套判据比对源与产物；同值 FAIL 判**规则误报**（课表短圈、源 HR=0、短活动 event 布局数等），照常交付并注明，绝不改真实数据去凑规则；源 PASS 产物 FAIL 才是转换 bug。
+16. **脱敏边界**：真实账号、token、cookie、Unit ID / 序列号（含 raw hex 中的 serial 字节）、活动 ID、个人本机路径与轨迹台账一律不进 skill、不进公开仓库；文档只留 `~` / `%TEMP%` / `<活动ID>` / `<key>` 占位与可迁移命令。
 
 规范细节与证据见 `references/coros_specifics.md` §九/§十、`garmin_specifics.md` 三、`cross_conversion.md` 四/五；
 长期观测样本在工作区记忆 `best1km_ab_tracker.md`，不进 skill。
@@ -82,6 +85,13 @@ agent_created: true
 
 ### E · 华为 JSON
 `huawei_convert.py 导出.json`（默认 FIT）。
+
+### F · 日常取数 → 转换 → 校验 → 交付（固定 SOP）
+用户说「拉取某日跑步转高驰 / 转佳明」时，**按 `references/daily_workflow.md` 走全流程**，不临场改路线：
+1. 取数：佳明 MCP `download_activity_file` / 高驰 MCP 直链（OAuth 失效用备用通道，见 SOP §二），按日期筛跑步、排除步行；时间报北京时间 UTC+8。
+2. 转换：佳明→高驰 `--to coros_apex4 --from garmin_watch`；高驰→佳明 `inject_garmin_device.mjs apply`；开错类型的步行先字节级改 `sport` 再转。
+3. 校验：门禁 → diff → `fit_qa.py` → 官方 SDK 解码；FAIL 按硬约束 15 分流；传 Connect 加验硬约束 13 三判据；**不采指纹、不拉服务端佐证**（最快 1KM 专题已结题）。
+4. 交付：桌面只给一个 `<活动ID>_ACTIVITY_COROS.fit` / `<活动ID>_ACTIVITY_GARMIN.fit`，中间文件放 `%TEMP%`。
 
 ### 换皮（只换身份、数据不动）
 - 任意 → 佳明：`rebrand_device.py <源> <佳明参考> <出>`
@@ -108,6 +118,7 @@ agent_created: true
 | 4 | 条数守恒 | record/lap/event 与源比 | 一一相等 |
 | 5 | 值级核对 | 门禁自动做 | 规范要求有值的字段不得是哨兵 |
 | 6 | 传 Connect 专项 | 硬约束 13 三判据 | 全中才算可上传 |
+| 7 | 源固有失败分流 | 同判据比对源与产物 | 同值 FAIL = 规则误报，不改数据 |
 
 检查 1~5 只证明**文件内部自洽**，不证明**服务端认设备**；上传场景必须额外过第 6 条。
 
@@ -143,6 +154,7 @@ agent_created: true
 | `references/coros_specifics.md` | 高驰：白名单消息、渐进布局、Effort Pace、最快1KM、平台限制、GAP 模型 |
 | `references/garmin_specifics.md` | 佳明：私有消息、device_info、Connect 校验 |
 | `references/cross_conversion.md` | 双向互转对照与差异处理 |
+| `references/daily_workflow.md` | **日常取数→转换→校验→交付 SOP**（含高驰备用通道、误报分流、脱敏清单）|
 | `references/coros_mcp.md` | 高驰 MCP：部署、取数口径、`lapGroups` 判最快1KM |
 | `references/garmin_mcp.md` | 佳明中国区 MCP：可迁移部署、版本坑、FIT 导出 |
 | `references/华为转换.md` `合并与重建.md` `设备注入与身份.md` `协议与时间戳.md` `规范驱动互转.md` | 细分规则 |

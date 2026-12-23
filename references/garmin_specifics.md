@@ -1,7 +1,7 @@
 # 佳明（Garmin）特有规范
 
 > **性质**：佳明在 FIT 标准之外的私有约定清单。互转 / 注入 / 换皮时必须逐条处理。
-> **来源**：逐字节实测佳明真机 `640810408_ACTIVITY.fit` / `623001702_ACTIVITY.fit`（Garmin 手表）、合并产物 `merged_garmin.fit`。
+> **来源**：逐字节实测佳明真机 `<活动ID>_ACTIVITY.fit` / `<活动ID>_ACTIVITY.fit`（Garmin 手表）、合并产物 `merged_garmin.fit`（真实活动 ID 不入库）。
 > **配套**：通用规范见 `fit_format_spec.md`；高驰侧见 `coros_specifics.md`；互转对照见 `cross_conversion.md`。
 
 ---

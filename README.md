@@ -22,6 +22,6 @@ inject_garmin_device.mjs apply 高驰.fit --device fenix8 --out 佳明.fit
 
 ## 详细文档
 
-`SKILL.md` 是规则与铁律总入口；`references/` 按主题拆了 FIT 格式、佳明/高驰分支、双向互转、两个 MCP、华为转换等细节。
+`SKILL.md` 是规则与铁律总入口；`references/daily_workflow.md` 是「拉取某日跑步 → 转换 → 校验 → 交付」的固定 SOP（含脱敏清单）；`references/` 其余文档按主题拆了 FIT 格式、佳明/高驰分支、双向互转、两个 MCP、华为转换等细节。
 
 字段定义以 `references/fit_profile_official.json` 为准。
